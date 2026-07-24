@@ -26,21 +26,24 @@ def run_sql_file(cursor, filename):
 
 
 def main():
-    print("Connecting to MySQL server at {}:{} as {}...".format(DB_HOST, DB_PORT, DB_USER))
     try:
-        # Connect directly to the target database
+        # Connect to the MySQL server first
         conn = mysql.connector.connect(
             host=DB_HOST,
             port=DB_PORT,
             user=DB_USER,
-            password=DB_PASSWORD,
-            database=DB_NAME
+            password=DB_PASSWORD
         )
         cursor = conn.cursor()
+        
+        # Create database if not exists and switch to it
+        print(f"Ensuring database '{DB_NAME}' exists...")
+        cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DB_NAME}")
+        cursor.execute(f"USE {DB_NAME}")
     except mysql.connector.Error as err:
         print("\n[ERROR] Failed to connect to MySQL server.")
         print("Details:", err)
-        print("\nPlease check your .env file and make sure MySQL is running.")
+        print("\nPlease check your .env file and make sure your server is reachable.")
         return
 
     try:
