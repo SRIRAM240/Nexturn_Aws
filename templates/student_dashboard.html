@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 2rem; text-align: left; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1 style="font-size: 1.75rem; margin-bottom: 0.25rem;">Welcome back, {{ student.full_name }}!</h1>
+        <p style="margin: 0; font-size: 0.95rem;">Manage your course enrollments and academic profile below.</p>
+    </div>
+    <span class="user-badge" style="font-size: 1rem; padding: 0.5rem 1rem;">Roll ID: {{ student.roll_number }}</span>
+</div>
+
+<div class="dashboard-grid">
+    <!-- LEFT SIDE: Profile & Course Registration Form -->
+    <div>
+        <!-- Profile Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3>My Profile</h3>
+            </div>
+            <div class="profile-details">
+                <div class="profile-item">
+                    <span class="profile-label">Full Name</span>
+                    <span class="profile-val">{{ student.full_name }}</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-label">Email</span>
+                    <span class="profile-val">{{ student.email }}</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-label">Phone</span>
+                    <span class="profile-val">{{ student.phone }}</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-label">Date of Birth</span>
+                    <span class="profile-val">{{ student.date_of_birth }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Registration Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Course Registration</h3>
+            </div>
+            {% if available_courses %}
+                <form action="/student/register-course" method="POST">
+                    <div class="form-group">
+                        <label for="course-select">Select B.Tech Course</label>
+                        <select name="course_id" id="course-select" required>
+                            <option value="" disabled selected>-- Choose a course to register --</option>
+                            {% for course in available_courses %}
+                                <option value="{{ course.id }}">
+                                    [{{ course.course_code }}] {{ course.course_name }} ({{ course.credits }} Credits)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 0.5rem;">
+                        ⚡ Submit Course Registration
+                    </button>
+                </form>
+            {% else %}
+                <div class="empty-state" style="padding: 1.5rem 1rem;">
+                    <span class="empty-state-icon">✅</span>
+                    <p style="font-size: 0.9rem;">You are registered for all available courses or no courses are currently active.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE: Registration History -->
+    <div>
+        <div class="card" style="height: 100%;">
+            <div class="card-header">
+                <h3>Registration History</h3>
+                <span class="badge badge-info">{{ registrations|length }} Course(s)</span>
+            </div>
+            
+            {% if registrations %}
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Course Title</th>
+                                <th>Credits</th>
+                                <th>Registration Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in registrations %}
+                                <tr>
+                                    <td><strong>{{ reg.course_code }}</strong></td>
+                                    <td>{{ reg.course_name }}</td>
+                                    <td>{{ reg.credits }} Credits</td>
+                                    <td>{{ reg.registration_date.strftime('%Y-%m-%d %H:%M') if reg.registration_date else 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge badge-success">{{ reg.status }}</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state" style="margin-top: 2rem;">
+                    <span class="empty-state-icon">📚</span>
+                    <p>You have not registered for any courses yet.</p>
+                    <p style="font-size: 0.85rem; margin-top: 0.5rem;">Select an active course on the left side to get started.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

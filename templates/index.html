@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome - B.Tech Student Portal{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>B.Tech Course Registration System</h1>
+    <p>Securely sign up, register for B.Tech courses, and manage academic registration profiles with ease.</p>
+</div>
+
+<div class="role-cards">
+    <!-- Student Role Card -->
+    <a href="/student/auth" class="role-card">
+        <div class="role-icon">👨‍🎓</div>
+        <h2>Student Portal</h2>
+        <p>Register as a student, log in, sign up for available B.Tech courses, and view your academic course registration history.</p>
+        <span class="btn-primary">Student Entrance</span>
+    </a>
+
+    <!-- Admin Role Card -->
+    <a href="/admin/login" class="role-card">
+        <div class="role-icon">🔒</div>
+        <h2>Admin Portal</h2>
+        <p>Log in as an administrator to manage student lists, approve or modify registrations, and customize course catalogs.</p>
+        <span class="btn-primary" style="background-color: #475569;">Admin Entrance</span>
+    </a>
+</div>
+{% endblock %}

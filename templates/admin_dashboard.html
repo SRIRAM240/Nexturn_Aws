@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - B.Tech Portal{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <!-- Header -->
+    <div class="admin-header">
+        <div class="admin-title">
+            <h1>Academic Administration Portal</h1>
+            <p>Monitor student enrollments, query registrations, and manage B.Tech course curricula.</p>
+        </div>
+        <span class="user-badge" style="background-color: #fee2e2; color: #ef4444; font-weight: 700; font-size: 1rem; padding: 0.5rem 1rem;">
+            Role: Administrator
+        </span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="admin-tabs-nav">
+        <button class="admin-tab-link active" onclick="switchAdminTab('students', this)">Students Registry</button>
+        <button class="admin-tab-link" onclick="switchAdminTab('courses', this)">Course Catalog</button>
+    </div>
+
+    <!-- TAB 1: STUDENTS REGISTRY -->
+    <div id="tab-students" class="admin-tab-content active">
+        <!-- Search and Filter Bar -->
+        <form method="GET" action="/admin/dashboard" class="filter-bar">
+            <input type="hidden" name="tab" value="students">
+            
+            <div class="form-group">
+                <label for="filter-search">Search Students</label>
+                <input type="text" id="filter-search" name="search" value="{{ search_query }}" placeholder="Search by name, roll #, or email...">
+            </div>
+
+            <div class="form-group">
+                <label for="filter-course">Filter by Course</label>
+                <select id="filter-course" name="course_filter">
+                    <option value="">-- All Courses --</option>
+                    {% for course in all_courses %}
+                        <option value="{{ course.id }}" {% if course_filter|string == course.id|string %}selected{% endif %}>
+                            [{{ course.course_code }}] {{ course.course_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn-primary">Apply Filters</button>
+                <a href="/admin/dashboard?tab=students" class="btn-primary" style="background-color: var(--text-muted);">Reset</a>
+            </div>
+        </form>
+
+        <!-- Students Registry Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Registered Students</h3>
+                <span class="badge badge-info">{{ students|length }} Student(s) Found</span>
+            </div>
+
+            {% if students %}
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Roll Number</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Date of Birth</th>
+                                <th>Courses</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+                                    <td><code>{{ student.roll_number }}</code></td>
+                                    <td><strong>{{ student.full_name }}</strong></td>
+                                    <td>{{ student.email }}</td>
+                                    <td>{{ student.phone }}</td>
+                                    <td>{{ student.date_of_birth }}</td>
+                                    <td>
+                                        <span class="badge badge-info" style="cursor: pointer;" onclick="openDetailsModal('{{ student.id }}', '{{ student.full_name }}', '{{ student.roll_number }}')">
+                                            {{ student.course_count }} Course(s) ℹ️
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="actions-cell" style="justify-content: flex-end;">
+                                            <button type="button" class="btn-sm-primary" onclick="openDetailsModal('{{ student.id }}', '{{ student.full_name }}', '{{ student.roll_number }}')">
+                                                View Courses
+                                            </button>
+                                            <form action="/admin/delete-student/{{ student.id }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this student? All their registrations will be permanently deleted.');">
+                                                <button type="submit" class="btn-sm-danger">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <span class="empty-state-icon">🔎</span>
+                    <p>No students match your query criteria.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- TAB 2: COURSE CATALOG -->
+    <div id="tab-courses" class="admin-tab-content">
+        <div class="course-catalog-grid">
+            <!-- Left Side: Add Course Form -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Add New B.Tech Course</h3>
+                    </div>
+                    <form action="/admin/add-course" method="POST">
+                        <div class="form-group">
+                            <label for="course-code">Course Code</label>
+                            <input type="text" id="course-code" name="course_code" required placeholder="e.g. CSE-305" style="text-transform: uppercase;">
+                        </div>
+                        <div class="form-group">
+                            <label for="course-name">Course Title</label>
+                            <input type="text" id="course-name" name="course_name" required placeholder="e.g. Operating Systems">
+                        </div>
+                        <div class="form-group">
+                            <label for="course-credits">Credits</label>
+                            <input type="number" id="course-credits" name="credits" min="1" max="6" required placeholder="e.g. 4">
+                        </div>
+                        <div class="form-group">
+                            <label for="course-desc">Course Description</label>
+                            <textarea id="course-desc" name="description" rows="3" placeholder="Brief summary of syllabus..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 0.5rem; background-color: var(--success-color);">
+                            ➕ Add Course to System
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Side: Course Registry List -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Active B.Tech Course List</h3>
+                        <span class="badge badge-info">{{ all_courses|length }} Course(s) Total</span>
+                    </div>
+
+                    {% if all_courses %}
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Title</th>
+                                        <th>Credits</th>
+                                        <th>Enrolled Students</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for course in all_courses %}
+                                        <tr>
+                                            <td><code>{{ course.course_code }}</code></td>
+                                            <td><strong>{{ course.course_name }}</strong></td>
+                                            <td>{{ course.credits }} Credits</td>
+                                            <td>
+                                                <span class="badge badge-info">{{ course.student_count }} Student(s)</span>
+                                            </td>
+                                            <td>
+                                                <div class="actions-cell" style="justify-content: flex-end;">
+                                                    <form action="/admin/delete-course/{{ course.id }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this course? This will remove all student enrollments in this course.');">
+                                                        <button type="submit" class="btn-sm-danger">Delete</button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <span class="empty-state-icon">📚</span>
+                            <p>No courses are currently available in the catalog.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- STUDENT ENROLLMENT DETAILS MODAL -->
+<div id="details-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modal-student-title">Student Registration Info</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="modal-loading" class="text-center text-muted" style="padding: 2rem 0;">
+                ⏳ Loading registration history...
+            </div>
+            <div id="modal-error" class="text-center text-danger" style="display: none; padding: 2rem 0;">
+                ⚠️ Failed to load details. Please try again.
+            </div>
+            <div id="modal-data" style="display: none;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course Title</th>
+                            <th>Credits</th>
+                            <th>Enrolled On</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-table-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Tab switching logic for Admin Panel
+    function switchAdminTab(tabName, clickedBtn) {
+        // Hide all tabs
+        const tabContents = document.querySelectorAll('.admin-tab-content');
+        tabContents.forEach(content => content.classList.remove('active'));
+        
+        const tabLinks = document.querySelectorAll('.admin-tab-link');
+        tabLinks.forEach(link => link.classList.remove('active'));
+
+        // Show selected tab
+        document.getElementById('tab-' + tabName).classList.add('active');
+        clickedBtn.classList.add('active');
+
+        // Update URL state (optional but friendly)
+        const url = new URL(window.location);
+        url.searchParams.set('tab', tabName);
+        window.history.pushState({}, '', url);
+    }
+
+    // Modal display logic
+    const modal = document.getElementById('details-modal');
+    
+    function openDetailsModal(studentId, studentName, rollNumber) {
+        document.getElementById('modal-student-title').innerText = `${studentName} (${rollNumber}) - Enrollments`;
+        
+        // Show modal and reset loaders
+        modal.style.display = 'flex';
+        document.getElementById('modal-loading').style.display = 'block';
+        document.getElementById('modal-error').style.display = 'none';
+        document.getElementById('modal-data').style.display = 'none';
+
+        // Fetch student registration lists
+        fetch(`/admin/student-courses/${studentId}`)
+            .then(response => {
+                if (!response.ok) throw new Error("Network error");
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('modal-loading').style.display = 'none';
+                const tbody = document.getElementById('modal-table-body');
+                tbody.innerHTML = ''; // clear
+
+                if (data.courses && data.courses.length > 0) {
+                    data.courses.forEach(course => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><code>${course.course_code}</code></td>
+                            <td><strong>${course.course_name}</strong></td>
+                            <td>${course.credits} Credits</td>
+                            <td>${course.registration_date}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    document.getElementById('modal-data').style.display = 'block';
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted" style="padding: 2rem;">No courses registered yet.</td></tr>`;
+                    document.getElementById('modal-data').style.display = 'block';
+                }
+            })
+            .catch(err => {
+                document.getElementById('modal-loading').style.display = 'none';
+                document.getElementById('modal-error').style.display = 'block';
+                console.error(err);
+            });
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+    }
+
+    // Close modal when clicking outside contents
+    window.onclick = function(event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+
+    // Retain correct tab on page load based on URL query param
+    window.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        if (tab === 'courses') {
+            const tabs = document.querySelectorAll('.admin-tab-link');
+            tabs.forEach(t => {
+                if (t.innerText.includes('Catalog')) {
+                    switchAdminTab('courses', t);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

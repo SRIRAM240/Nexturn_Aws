@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Portal - Login or Sign Up{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <!-- Tab Controls -->
+    <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tab-login-btn" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab-btn" id="tab-register-btn" onclick="switchTab('register')">Register New Student</button>
+    </div>
+
+    <!-- Tab Contents -->
+    <div class="auth-card">
+        <!-- LOGIN FORM -->
+        <div id="login-form-container">
+            <h2>Student Sign In</h2>
+            <form action="/student/login" method="POST">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" name="email" required placeholder="name@student.edu">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" name="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn-primary auth-submit-btn">Sign In to Dashboard</button>
+            </form>
+        </div>
+
+        <!-- REGISTRATION / SIGNUP FORM -->
+        <div id="register-form-container" style="display: none;">
+            <h2>Student Registration</h2>
+            <form action="/student/register" method="POST">
+                <div class="auth-form-grid">
+                    <!-- Full Name -->
+                    <div class="form-group form-group-full">
+                        <label for="reg-name">Full Name</label>
+                        <input type="text" id="reg-name" name="full_name" required placeholder="John Doe">
+                    </div>
+
+                    <!-- Roll Number -->
+                    <div class="form-group">
+                        <label for="reg-roll">Roll Number / Registration ID</label>
+                        <input type="text" id="reg-roll" name="roll_number" required placeholder="BTECH/CSE/2026/045">
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" name="email" required placeholder="johndoe@student.edu">
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="form-group">
+                        <label for="reg-phone">Phone Number</label>
+                        <input type="tel" id="reg-phone" name="phone" required placeholder="+91 98765 43210">
+                    </div>
+
+                    <!-- Date of Birth -->
+                    <div class="form-group">
+                        <label for="reg-dob">Date of Birth</label>
+                        <input type="date" id="reg-dob" name="date_of_birth" required>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group form-group-full">
+                        <label for="reg-password">Create Password</label>
+                        <input type="password" id="reg-password" name="password" required placeholder="Min 6 characters">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary auth-submit-btn" style="background-color: var(--success-color);">Submit Registration</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function switchTab(mode) {
+        const loginContainer = document.getElementById('login-form-container');
+        const registerContainer = document.getElementById('register-form-container');
+        const loginBtn = document.getElementById('tab-login-btn');
+        const registerBtn = document.getElementById('tab-register-btn');
+
+        if (mode === 'login') {
+            loginContainer.style.display = 'block';
+            registerContainer.style.display = 'none';
+            loginBtn.classList.add('active');
+            registerBtn.classList.remove('active');
+        } else {
+            loginContainer.style.display = 'none';
+            registerContainer.style.display = 'block';
+            loginBtn.classList.remove('active');
+            registerBtn.classList.add('active');
+        }
+    }
+
+    // Toggle tab if requested in the URL query parameter (e.g. ?tab=register)
+    window.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        if (tab === 'register') {
+            switchTab('register');
+        }
+    });
+</script>
+{% endblock %}
